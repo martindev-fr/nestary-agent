@@ -1,0 +1,9 @@
+{
+  "name": "@navryn/agent",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "bin": { "navryn-agent": "./src/cli.mjs" },
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test test/*.test.mjs", "lint": "node --check src/cli.mjs && node --check src/discovery.mjs", "typecheck": "node --check src/discovery.mjs" }
+}
