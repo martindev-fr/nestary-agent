@@ -10,7 +10,7 @@ import { SCOPE_OPTIONS, collectScopes, pickScopes } from "./scopes.mjs";
 import { parseEndpoint, postAgent } from "./transport.mjs";
 
 const SCOPE_USAGE =
-  "[--codex-home DIR] [--claude-user FILE] [--claude-project FILE] [--claude-managed FILE] [--claude-local FILE --project-root DIR] [--plugin-manifest FILE]";
+  "[--codex-home DIR] [--codex-plugins DIR] [--claude-user FILE] [--claude-project FILE] [--claude-managed FILE] [--claude-local FILE --project-root DIR] [--plugin-manifest FILE]";
 const HELP = `nestra-agent --device-id UUID ${SCOPE_USAGE} [--output FILE] [--sync URL] [--report FILE]
 nestra-agent login --device-id UUID --sync URL ${SCOPE_USAGE} [--config FILE]
 nestra-agent run [--config FILE]
