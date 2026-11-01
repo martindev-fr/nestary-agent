@@ -51,7 +51,7 @@ test("invalid URL schemes and interpolation are omitted", () => {
     assert.equal(origin(value), null);
 });
 test("malformed scopes fail rather than reporting a successful empty scan", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "navryn-test-"));
+  const dir = await mkdtemp(join(tmpdir(), "nestra-test-"));
   try {
     const path = join(dir, "config.json");
     await writeFile(path, '{"mcpServers":{"x":null}}');

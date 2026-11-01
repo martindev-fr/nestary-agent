@@ -25,7 +25,7 @@ export async function main() {
   });
   if (values.help) {
     console.log(
-      "navryn-agent --device-id UUID [--codex-home DIR] [--claude-user FILE] [--claude-project FILE] [--claude-managed FILE] [--claude-local FILE --project-root DIR] [--plugin-manifest FILE] [--output FILE] [--sync URL] [--report FILE]\nOnly explicitly supplied scopes are read. NAVRYN_AGENT_TOKEN is required for sync. --report retries an existing sanitised report.",
+      "nestra-agent --device-id UUID [--codex-home DIR] [--claude-user FILE] [--claude-project FILE] [--claude-managed FILE] [--claude-local FILE --project-root DIR] [--plugin-manifest FILE] [--output FILE] [--sync URL] [--report FILE]\nOnly explicitly supplied scopes are read. NESTRA_AGENT_TOKEN is required for sync. --report retries an existing sanitised report.",
     );
     return;
   }
@@ -83,8 +83,8 @@ export async function main() {
         ))
     )
       throw new Error("Sync requires HTTPS or loopback HTTP");
-    const token = process.env.NAVRYN_AGENT_TOKEN;
-    if (!/^navryn_ai_[a-f0-9]{64}$/.test(token ?? ""))
+    const token = process.env.NESTRA_AGENT_TOKEN;
+    if (!/^nestra_ai_[a-f0-9]{64}$/.test(token ?? ""))
       throw new Error("Agent token required");
     endpoint.pathname = "/api/v1/integrations/ai-inventory/sync";
     const response = await fetch(endpoint, {

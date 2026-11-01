@@ -117,8 +117,8 @@ export async function scanCodex(home, run = exec) {
   try {
     const canonical = await realpath(home);
     scope.scopeId = hash(`codex:${canonical}`);
-    cwd = await mkdtemp(join(tmpdir(), "navryn-scan-"));
-    const { NAVRYN_AGENT_TOKEN: _agentToken, ...clientEnv } = process.env;
+    cwd = await mkdtemp(join(tmpdir(), "nestra-scan-"));
+    const { NESTRA_AGENT_TOKEN: _agentToken, ...clientEnv } = process.env;
     const options = {
       cwd,
       env: { ...clientEnv, CODEX_HOME: canonical },
