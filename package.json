@@ -1,9 +1,20 @@
 {
-  "name": "@access/agent",
-  "version": "0.0.1",
-  "private": true,
+  "name": "@nestary/agent",
+  "version": "0.1.0",
+  "description": "Local inventory agent for Nestary: reports which AI assistants and MCP servers are configured on a workstation, without secrets.",
+  "license": "Apache-2.0",
   "type": "module",
-  "bin": { "nestra-agent": "./src/cli.mjs" },
+  "bin": { "nestra-agent": "src/cli.mjs" },
+  "files": ["src/", "LICENSE", "README.md", "SECURITY.md"],
   "engines": { "node": ">=22" },
-  "scripts": { "test": "node --test test/*.test.mjs", "lint": "node --check src/cli.mjs && node --check src/claude-plugins.mjs && node --check src/codex-plugins.mjs && node --check src/commands.mjs && node --check src/credential.mjs && node --check src/discovery.mjs && node --check src/errors.mjs && node --check src/scopes.mjs && node --check src/secret-input.mjs && node --check src/store.mjs && node --check src/transport.mjs", "typecheck": "node --check src/cli.mjs && node --check src/claude-plugins.mjs && node --check src/codex-plugins.mjs && node --check src/commands.mjs && node --check src/credential.mjs && node --check src/discovery.mjs && node --check src/errors.mjs && node --check src/scopes.mjs && node --check src/secret-input.mjs && node --check src/store.mjs && node --check src/transport.mjs" }
+  "repository": { "type": "git", "url": "git+https://github.com/martindev-fr/nestary-agent.git" },
+  "homepage": "https://github.com/martindev-fr/nestary-agent#readme",
+  "bugs": { "url": "https://github.com/martindev-fr/nestary-agent/issues" },
+  "keywords": ["nestary", "mcp", "ai-inventory", "claude-code", "codex", "security"],
+  "publishConfig": { "access": "public", "provenance": true },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "lint": "node scripts/check-syntax.mjs",
+    "pack:check": "node scripts/check-pack.mjs"
+  }
 }
