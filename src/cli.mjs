@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { randomUUID } from "node:crypto";
 import { readFile, writeFile, stat } from "node:fs/promises";
@@ -68,7 +69,16 @@ export async function main(argv = process.argv.slice(2)) {
   return scanOnce(values);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href)
+/** npm starts the binary through a symlink, so the entry check compares real paths. */
+function isEntryPoint() {
+  try {
+    return realpathSync(process.argv[1] ?? "") === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint())
   main().catch((error) => {
     // Fixed messages only: raw exceptions can contain paths, config content or server diagnostics.
     console.error(
