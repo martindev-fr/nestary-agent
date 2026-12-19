@@ -13,7 +13,7 @@ function invalid() {
 }
 
 /** Splits `name@marketplace`; both parts become path segments, so traversal characters are refused. */
-function parsePluginId(id) {
+export function parsePluginId(id) {
   const [name, marketplace, extra] = id.split("@");
   if (extra !== undefined || !SEGMENT.test(name ?? "") || !SEGMENT.test(marketplace ?? ""))
     throw invalid();
@@ -75,13 +75,13 @@ function _openTable(line, plugins) {
   return entry;
 }
 
-async function readBoundedJson(path) {
+export async function readBoundedJson(path) {
   if ((await stat(path)).size > MAX_FILE_BYTES) throw invalid();
   return JSON.parse(await readFile(path, "utf8"));
 }
 
 /** Picks the cached plugin version; every candidate must resolve inside the cache root. */
-async function findPluginDir(cacheRoot, plugin) {
+async function findPluginDir(cacheRoot, plugin, manifestDir) {
   let base;
   try {
     base = await realpath(join(cacheRoot, plugin.marketplace, plugin.name));
@@ -94,7 +94,7 @@ async function findPluginDir(cacheRoot, plugin) {
   for (const entry of await readdir(base)) {
     const dir = await realpath(join(base, entry));
     if (!dir.startsWith(base + sep)) throw invalid();
-    const manifest = await stat(join(dir, ".codex-plugin", "plugin.json")).catch(() => null);
+    const manifest = await stat(join(dir, manifestDir, "plugin.json")).catch(() => null);
     if (manifest && (!newest || manifest.mtimeMs > newest.mtimeMs))
       newest = { dir, mtimeMs: manifest.mtimeMs };
   }
@@ -102,7 +102,7 @@ async function findPluginDir(cacheRoot, plugin) {
 }
 
 /** Plugin MCP servers: only the fixed root `.mcp.json`; manifest pointers are never followed. */
-async function readPluginServers(dir) {
+async function readPluginServers(dir, allowFlat) {
   let data;
   try {
     data = await readBoundedJson(join(dir, ".mcp.json"));
@@ -110,7 +110,8 @@ async function readPluginServers(dir) {
     if (error.code === "ENOENT") return [];
     throw invalid();
   }
-  const servers = data?.mcpServers;
+  // Claude Code also accepts a flat `{ name: config }` file; Codex requires the wrapper.
+  const servers = allowFlat && data && !Object.hasOwn(data, "mcpServers") ? data : data?.mcpServers;
   if (!servers || typeof servers !== "object" || Array.isArray(servers)) throw invalid();
   return Object.entries(servers);
 }
@@ -119,7 +120,10 @@ function _statusFor(plugin) {
   return plugin.enabled === false ? "disabled" : plugin.enabled ? "enabled" : "unknown";
 }
 
-async function describePlugin(cacheRoot, plugin) {
+const CODEX_LAYOUT = { manifestDir: ".codex-plugin", allowFlat: false };
+
+/** One plugin record plus its bundled MCP servers; `layout` names the client's manifest folder. */
+export async function describePlugin(cacheRoot, plugin, layout = CODEX_LAYOUT) {
   const status = _statusFor(plugin);
   const record = {
     ...extract(plugin.name, {}, "configuration", null, "plugin"),
@@ -127,8 +131,8 @@ async function describePlugin(cacheRoot, plugin) {
     integrationKey: hash(`plugin:${plugin.id}`),
     status,
   };
-  const dir = cacheRoot ? await findPluginDir(cacheRoot, plugin) : null;
-  const servers = dir ? await readPluginServers(dir) : [];
+  const dir = cacheRoot ? await findPluginDir(cacheRoot, plugin, layout.manifestDir) : null;
+  const servers = dir ? await readPluginServers(dir, layout.allowFlat) : [];
   const mcp = servers.map(([name, config]) => {
     const server = extract(name, config, "configuration");
     return {

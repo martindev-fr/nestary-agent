@@ -14,7 +14,8 @@ const fixture = new URL("./fixtures/claude.json", import.meta.url);
 test("allowlist excludes secrets from URLs, headers, env, args and account fields", async () => {
   const report = await scanFile("claude_code", fixture.pathname);
   assert.equal(report.outcome, "success");
-  assert.equal(report.integrations.length, 2);
+  // Top-level servers, then local-scope servers of every project; project paths stay out.
+  assert.deepEqual(report.integrations.map((i) => i.name), ["github", "local", "project", "private"]);
   const text = JSON.stringify(report);
   for (const secret of [
     "URL_SECRET",

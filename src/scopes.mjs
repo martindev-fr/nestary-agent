@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { scanCodex, scanFile } from "./discovery.mjs";
 import { scanCodexPlugins } from "./codex-plugins.mjs";
+import { scanClaudePlugins } from "./claude-plugins.mjs";
 import { AgentError } from "./errors.mjs";
 
 // Every readable location must be named explicitly; nothing is discovered from the home directory.
@@ -8,13 +9,14 @@ export const SCOPE_OPTIONS = {
   "codex-home": { type: "string" },
   "codex-plugins": { type: "string" },
   "claude-user": { type: "string" },
+  "claude-plugins": { type: "string" },
   "claude-project": { type: "string", multiple: true },
   "claude-managed": { type: "string" },
   "claude-local": { type: "string" },
   "project-root": { type: "string" },
   "plugin-manifest": { type: "string", multiple: true },
 };
-const SINGLE = ["codex-home", "codex-plugins", "claude-user", "claude-managed", "claude-local", "project-root"];
+const SINGLE = ["codex-home", "codex-plugins", "claude-user", "claude-plugins", "claude-managed", "claude-local", "project-root"];
 const MULTIPLE = ["claude-project", "plugin-manifest"];
 
 /** Keeps only scope flags, as absolute paths, so scheduled runs do not depend on their cwd. */
@@ -52,6 +54,8 @@ export async function collectScopes(scopes) {
   if (scopes["codex-home"]) results.push(await scanCodex(scopes["codex-home"]));
   if (scopes["codex-plugins"])
     results.push(await scanCodexPlugins(scopes["codex-plugins"]));
+  if (scopes["claude-plugins"])
+    results.push(await scanClaudePlugins(scopes["claude-plugins"]));
   for (const key of ["claude-user", "claude-managed"])
     if (scopes[key]) results.push(await scanFile("claude_code", scopes[key]));
   for (const file of scopes["claude-project"] ?? [])

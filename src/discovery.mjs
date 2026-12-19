@@ -67,11 +67,21 @@ export function claudeConfig(data, selector = null) {
   if (!object(data)) throw new Error("INVALID_CONFIG");
   const selected = selector === null ? data : data.projects?.[selector];
   if (!object(selected)) throw new Error("INVALID_CONFIG");
-  const servers = selected.mcpServers ?? {};
-  if (!object(servers)) throw new Error("INVALID_CONFIG");
-  return Object.entries(servers).map(([name, config]) =>
-    extract(name, config, "configuration"),
-  );
+  const sources = [selected.mcpServers ?? {}];
+  // The user file also holds local-scope servers per project; project paths are never reported.
+  if (selector === null && object(data.projects))
+    for (const project of Object.values(data.projects))
+      if (object(project) && project.mcpServers !== undefined)
+        sources.push(project.mcpServers);
+  const byKey = new Map();
+  for (const servers of sources) {
+    if (!object(servers)) throw new Error("INVALID_CONFIG");
+    for (const [name, config] of Object.entries(servers)) {
+      const item = extract(name, config, "configuration");
+      if (!byKey.has(item.integrationKey)) byKey.set(item.integrationKey, item);
+    }
+  }
+  return [...byKey.values()];
 }
 export async function scanFile(platform, path, selector = null, kind = "mcp") {
   const scope = {
