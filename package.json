@@ -1,17 +1,41 @@
 {
   "name": "@nestary/agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local inventory agent for Nestary: reports which AI assistants and MCP servers are configured on a workstation, without secrets.",
   "license": "Apache-2.0",
   "type": "module",
-  "bin": { "nestra-agent": "src/cli.mjs" },
-  "files": ["src/", "LICENSE", "README.md", "SECURITY.md"],
-  "engines": { "node": ">=22" },
-  "repository": { "type": "git", "url": "git+https://github.com/martindev-fr/nestary-agent.git" },
+  "bin": {
+    "nestra-agent": "src/cli.mjs"
+  },
+  "files": [
+    "src/",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/martindev-fr/nestary-agent.git"
+  },
   "homepage": "https://github.com/martindev-fr/nestary-agent#readme",
-  "bugs": { "url": "https://github.com/martindev-fr/nestary-agent/issues" },
-  "keywords": ["nestary", "mcp", "ai-inventory", "claude-code", "codex", "security"],
-  "publishConfig": { "access": "public", "provenance": true },
+  "bugs": {
+    "url": "https://github.com/martindev-fr/nestary-agent/issues"
+  },
+  "keywords": [
+    "nestary",
+    "mcp",
+    "ai-inventory",
+    "claude-code",
+    "codex",
+    "security"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
     "lint": "node scripts/check-syntax.mjs",
