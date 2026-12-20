@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, rm, symlink } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,4 +20,10 @@ test("runs when started through a symlink, as npm installs the binary", async (t
 test("does not run when imported", async () => {
   const output = execFileSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(CLI)}); console.log("imported");`], { encoding: "utf8" });
   assert.equal(output.trim(), "imported");
+});
+
+test("--version prints the package version", async () => {
+  const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  const output = execFileSync(process.execPath, [CLI, "--version"], { encoding: "utf8" });
+  assert.equal(output.trim(), version);
 });

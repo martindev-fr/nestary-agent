@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { randomUUID } from "node:crypto";
@@ -12,7 +12,11 @@ import { parseEndpoint, postAgent } from "./transport.mjs";
 
 const SCOPE_USAGE =
   "[--codex-home DIR] [--codex-plugins DIR] [--claude-user FILE] [--claude-plugins DIR] [--claude-project FILE] [--claude-managed FILE] [--claude-local FILE --project-root DIR] [--plugin-manifest FILE]";
-const HELP = `nestra-agent --device-id UUID ${SCOPE_USAGE} [--output FILE] [--sync URL] [--report FILE]
+// Read from the shipped package.json so the reported version always matches the npm release.
+export const VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+
+const HELP = `nestra-agent --version
+nestra-agent --device-id UUID ${SCOPE_USAGE} [--output FILE] [--sync URL] [--report FILE]
 nestra-agent login --device-id UUID --sync URL ${SCOPE_USAGE} [--config FILE]
 nestra-agent run [--config FILE]
 
@@ -61,9 +65,11 @@ export async function main(argv = process.argv.slice(2)) {
       sync: { type: "string" },
       report: { type: "string" },
       help: { type: "boolean" },
+      version: { type: "boolean" },
     },
   });
   if (values.help) return console.log(HELP);
+  if (values.version) return console.log(VERSION);
   if (command === "login") return login(values);
   if (command === "run") return run(values);
   return scanOnce(values);
