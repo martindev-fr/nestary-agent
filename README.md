@@ -53,6 +53,7 @@ Account-level claude.ai connectors are not stored on the workstation and are not
 ## Commands
 
 ```text
+nestra-agent --version
 nestra-agent login --device-id UUID --sync URL <scopes> [--config FILE]
 nestra-agent run [--config FILE]
 nestra-agent --device-id UUID <scopes> [--output FILE] [--sync URL] [--report FILE]
@@ -62,6 +63,14 @@ nestra-agent --device-id UUID <scopes> [--output FILE] [--sync URL] [--report FI
 - `run` rescans the stored scopes and syncs, renewing the credential before it expires; runs are serialised with a lock.
 - Without a subcommand the agent scans once and prints the report, so you can review exactly what would be sent. `--sync` then requires `NESTRA_AGENT_TOKEN`; `--report` resends a saved report.
 
+## Versions
+
+Releases follow [semantic versioning](https://semver.org/) and are listed in [CHANGELOG.md](CHANGELOG.md) and the GitHub releases.
+
+- Pin the major version (`@nestary/agent@0`): you get fixes and new scopes, never a breaking change.
+- `nestra-agent --version` prints the installed version.
+- Every npm release is built and published by GitHub Actions from a `vX.Y.Z` tag, with [npm provenance](https://docs.npmjs.com/generating-provenance-statements): `npm audit signatures` verifies that the package comes from this repository.
+
 ## Development
 
 ```sh
@@ -69,6 +78,8 @@ npm test
 npm run lint
 npm run pack:check
 ```
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `fix` releases a patch, `feat` a minor version, `!` or `BREAKING CHANGE:` a major one. release-please opens the release pull request; merging it tags the version and publishes it to npm.
 
 ## License
 
